@@ -1,0 +1,17 @@
+// Power BI measures used in the dashboard. Source: view vw_batch (sql/03_dashboard_views.sql)
+
+Total Batches = COUNTROWS(vw_batch)
+Failure Rate  = DIVIDE(SUM(vw_batch[is_rejected]), [Total Batches])
+Write-off     = SUM(vw_batch[wasted_cost])
+Target        = 0.15
+
+// Optional extras
+Rejected Batches          = SUM(vw_batch[is_rejected])
+Avg Cost per Failed Batch = DIVIDE(SUM(vw_batch[wasted_cost]), SUM(vw_batch[is_rejected]))
+Cost per Released         = DIVIDE(SUM(vw_batch[total_cost]), [Total Batches] - SUM(vw_batch[is_rejected]))
+
+// Chart fields (no measure needed): drag a 0/1 flag column into the Y axis and set it to Average
+//   LOW_OD rate by yeast lot          X: vw_batch[yeast_lot]   Y: vw_batch[is_low_od]        (Average)
+//   LOW_PURITY rate by enterokinase   X: vw_batch[ek_lot]      Y: vw_batch[is_low_purity]    (Average)
+//   Contamination rate by seed unit   X: vw_batch[seed_unit]   Y: vw_batch[is_contamination] (Average)
+//   DO by fermenter                   X: vw_batch[month_start] Y: vw_batch[prod_do_avg] (Average)  Legend: vw_batch[prod_unit]
